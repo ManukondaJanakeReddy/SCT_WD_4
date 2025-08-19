@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: #f0f0f0;
+    }
+    .stopwatch {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    .display {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    button {
+      padding: 0.5rem 1rem;
+      margin: 0.5rem;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background-color: #007BFF;
+      color: white;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .laps {
+      margin-top: 1rem;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .lap {
+      font-size: 1rem;
+      padding: 0.3rem;
+      border-bottom: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <div class="stopwatch">
+    <div class="display" id="display">00:00:00</div>
+    <button id="startBtn">Start</button>
+    <button id="pauseBtn">Pause</button>
+    <button id="resetBtn">Reset</button>
+    <button id="lapBtn">Lap</button>
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <script>
+    let startTime;
+    let elapsedTime = 0;
+    let timerInterval;
+    let running = false;
+
+    function timeToString(time) {
+      let hours = Math.floor(time / 3600000);
+      let minutes = Math.floor((time % 3600000) / 60000);
+      let seconds = Math.floor((time % 60000) / 1000);
+
+      return (
+        (hours < 10 ? "0" + hours : hours) + ":" +
+        (minutes < 10 ? "0" + minutes : minutes) + ":" +
+        (seconds < 10 ? "0" + seconds : seconds)
+      );
+    }
+
+    function print(txt) {
+      document.getElementById("display").innerHTML = txt;
+    }
+
+    function startStopwatch() {
+      if (!running) {
+        running = true;
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(() => {
+          elapsedTime = Date.now() - startTime;
+          print(timeToString(elapsedTime));
+        }, 1000);
+      }
+    }
+
+    function pauseStopwatch() {
+      if (running) {
+        running = false;
+        clearInterval(timerInterval);
+      }
+    }
+
+    function resetStopwatch() {
+      running = false;
+      clearInterval(timerInterval);
+      print("00:00:00");
+      elapsedTime = 0;
+      document.getElementById("laps").innerHTML = "";
+    }
+
+    function recordLap() {
+      if (running) {
+        const lapTime = timeToString(elapsedTime);
+        const lapItem = document.createElement("div");
+        lapItem.className = "lap";
+        lapItem.innerText = "Lap: " + lapTime;
+        document.getElementById("laps").appendChild(lapItem);
+      }
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startStopwatch);
+    document.getElementById("pauseBtn").addEventListener("click", pauseStopwatch);
+    document.getElementById("resetBtn").addEventListener("click", resetStopwatch);
+    document.getElementById("lapBtn").addEventListener("click", recordLap);
+  </script>
+</body>
+</html>
